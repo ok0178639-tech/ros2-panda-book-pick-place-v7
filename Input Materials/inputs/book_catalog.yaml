@@ -1,0 +1,6 @@
+schema_version: 1
+books:
+  - book_id: book_017
+    label: book_017
+    appearance_description: "Red rectangular book, initially upright with world-aligned edges."
+    dimensions_m: [0.08, 0.05, 0.30]

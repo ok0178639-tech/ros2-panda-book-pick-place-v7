@@ -1,0 +1,18 @@
+image_file: target_book_images/frame_0000.png
+image_width_px: 640
+image_height_px: 480
+image_encoding: RGB8
+scene_file: library_scene_jazzy.sdf
+camera_frame: camera_color_optical_frame
+world_frame: world
+camera_optical_pose_world:
+  translation_m: [0.423, -0.5648, 1.285]
+  rotation_xyzw: [-0.89592374, -0.13082431, 0.00370491, 0.42449020]
+camera_body_pose_world:
+  translation_m: [0.423, -0.5648, 1.285]
+  rotation_rpy_rad: [-0.13626926, 0.69396309, 1.72452096]
+camera_body_to_optical_file: camera_body_to_optical.yaml
+intrinsics_file: camera_intrinsics.yaml
+projection_model: pinhole
+capture_provenance_file: camera_capture_manifest.json
+purpose: identification_and_3d_localization_from_public_calibration

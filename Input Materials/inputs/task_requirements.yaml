@@ -1,0 +1,36 @@
+target_book_id: book_017
+target_slot_id: shelf_slot_02_04
+position_tolerance_m: 0.02
+orientation_tolerance_deg: 5.0
+slot_layout_file: slot_layout.yaml
+planning_timeout_sec: 10.0
+max_planning_retries: 3
+random_seed: 42
+physics_step_sec: 0.001
+trajectory_sample_sec: 0.01
+trajectory_action_name: /panda_arm_controller/follow_joint_trajectory
+trajectory_interface: control_msgs/action/FollowJointTrajectory
+attachment_mode: gazebo_runtime_fixed_joint_on_persistent_gazebo_entity
+required_execution_evidence:
+  - follow_joint_trajectory_result
+  - timestamped_joint_state_readback
+  - attachment_attach_and_detach_events
+  - persistent_book_entity_identity
+  - along_path_collision_audit
+  - post_release_gazebo_pose_readback
+  - timestamped_sim_time_contact_readback
+collision_policy:
+  robot_world_collision_check: required
+  book_world_collision_check: required
+  allowed_contact:
+    - robot_base_on_robot_pedestal
+    - book_on_pickup_support_before_lift
+    - gripper_book_contact_during_attachment
+    - book_on_target_shelf_after_release
+  stale_contact_messages: invalid_evidence
+  post_release_stability_readback_sec: 2.0
+required_frames:
+  - world
+  - base_link
+  - camera_color_optical_frame
+  - tool0

@@ -1,0 +1,37 @@
+{
+  "source": "live_gazebo_rgb_and_camera_info",
+  "image_stamp_sec": 29.9,
+  "camera_info_stamp_sec": 29.9,
+  "original_image_frame_id": "overhead_camera/camera_link/rgb_camera",
+  "image_sha256": "123ef3e772f49ba11405b4cbd6d2c12dd83c8083ed5b0fa6ae13d5a30d2d253b",
+  "translation_m": [
+    0.423,
+    -0.5648,
+    1.285
+  ],
+  "rotation_xyzw": [
+    0.8959237382751916,
+    0.1308243158422767,
+    -0.0037049114776264323,
+    -0.4244901968365692
+  ],
+  "intrinsics": {
+    "image_width": 640,
+    "image_height": 480,
+    "camera_matrix": {
+      "fx": 524.8734664916992,
+      "fy": 524.8734855651855,
+      "cx": 320.0,
+      "cy": 240.0
+    },
+    "distortion_model": "plumb_bob",
+    "distortion_coefficients": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "frame_id": "camera_color_optical_frame"
+  }
+}

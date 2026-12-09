@@ -1,0 +1,22 @@
+{
+  "data_upload_06_Software_Usage_Screen_Recording_V7.mp4": {
+    "bytes": 26552577,
+    "sha256": "c90b54c2354676c2d31cdc88cba07e056543e352c05a1337b0d7d2c1e0707ce9"
+  },
+  "data_upload_11_Input_Materials_V7.zip": {
+    "bytes": 125383,
+    "sha256": "cb50c24e2d33bbd61314a05e3c4b9dbf219ed147fb169f91597cb8692b6441df"
+  },
+  "data_upload_12_Reference_Output_and_Evaluation_Dependencies_V7.zip": {
+    "bytes": 15265378,
+    "sha256": "b4c640e6ef111cd370175d4437bb1c64324f6e2240f2f21865152add59aa7be1"
+  },
+  "PACKAGED_VERIFICATION.json": {
+    "bytes": 652,
+    "sha256": "2921229de99214f4adfc59e0c8d58085459ec35c3b8c68f4b8f6b2e4db450117"
+  },
+  "Submission_Text_EN.txt": {
+    "bytes": 13133,
+    "sha256": "72875ed703a89e615c568ee955fa9e1e9adf1aca19c5b279d347d1d47ce99041"
+  }
+}

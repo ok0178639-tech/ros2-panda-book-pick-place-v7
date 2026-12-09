@@ -1,0 +1,145 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="library_scene">
+    <gravity>0 0 -9.81</gravity>
+      <scene>
+        <ambient>0.35 0.35 0.35 1</ambient>
+        <background>0.15 0.15 0.18 1</background>
+      </scene>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <physics name="default_physics" type="bullet">
+      <dart><collision_detector>bullet</collision_detector></dart>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <light name="library_key_light" type="directional">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 3 0.6 0.2 -0.8</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <intensity>1</intensity>
+      <direction>-0.3 0.2 -1.0</direction>
+    </light>
+    <light name="camera_fill_light" type="point">
+      <pose>0.35 -0.45 1.35 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <intensity>0.3</intensity>
+      <attenuation>
+        <range>8</range>
+        <constant>0.5</constant>
+        <linear>0.05</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4 4 0.1</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4 4 0.1</size></box></geometry>
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+            <emissive>0 0 0 1</emissive>
+          </material>
+        </visual>
+        <pose>0 0 -0.05 0 0 0</pose>
+      </link>
+    </model>
+    <model name="bookshelf">
+      <static>true</static>
+      <link name="link">
+        <collision name="left"><pose>0.075 -0.296 1.0 0 0 0</pose><geometry><box><size>0.1 0.608 2.0</size></box></geometry></collision>
+        <collision name="right"><pose>0.575 -0.296 1.0 0 0 0</pose><geometry><box><size>0.1 0.608 2.0</size></box></geometry></collision>
+        <collision name="back"><pose>0.325 0.050 1.0 0 0 0</pose><geometry><box><size>0.5 0.05 2.0</size></box></geometry></collision>
+        <collision name="shelf_1"><pose>0.325 -0.296 0.5 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry></collision>
+        <!-- shelf surface is z=0.70; collision center is z=0.66 for the 0.08 m slab -->
+        <collision name="shelf_2"><pose>0.325 -0.296 0.66 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry></collision>
+        <!-- Extra clearance above the target row prevents solver tolerance from
+             treating the preloaded book as intersecting the upper shelf. -->
+        <collision name="shelf_3"><pose>0.325 -0.296 1.36 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry></collision>
+        <visual name="left"><pose>0.075 -0.296 1.0 0 0 0</pose><geometry><box><size>0.1 0.608 2.0</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+        <visual name="right"><pose>0.575 -0.296 1.0 0 0 0</pose><geometry><box><size>0.1 0.608 2.0</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+        <visual name="back"><pose>0.325 0.050 1.0 0 0 0</pose><geometry><box><size>0.5 0.05 2.0</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+        <visual name="shelf_1"><pose>0.325 -0.296 0.5 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+        <visual name="shelf_2"><pose>0.325 -0.296 0.66 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+        <visual name="shelf_3"><pose>0.325 -0.296 1.36 0 0 0</pose><geometry><box><size>0.5 0.608 0.08</size></box></geometry><material><ambient>0.35 0.25 0.15 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="robot_pedestal">
+      <static>true</static>
+      <pose>0.3 -0.85 0.125 0 0 0</pose>
+      <link name="link">
+        <collision name="support"><geometry><box><size>0.28 0.28 0.25</size></box></geometry></collision>
+        <visual name="support"><geometry><box><size>0.28 0.28 0.25</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="book_pickup_fixture">
+      <!-- Static, collision-enabled source support. -->
+      <static>true</static>
+      <!-- Top z=0.710 m; the upright book center starts at z=0.860 m. -->
+      <pose>0.356 -0.118 0.705 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>10.0</mass><inertia><ixx>1</ixx><iyy>1</iyy><izz>1</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name="collision"><geometry><box><size>0.12 0.10 0.01</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.12 0.10 0.01</size></box></geometry><material><ambient>0.18 0.18 0.18 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="book_017">
+      <!-- Upright dynamic book on the static source support, with gravity
+           and collisions enabled before, during, and after transport. -->
+      <pose>0.356 -0.118 0.860 0 0 0</pose>
+      <link name="link">
+        <!-- Dynamic body: gravity creates a real pre-pick support contact;
+             the attachment constraint must lift it before transport. -->
+        <gravity>true</gravity>
+        <inertial>
+          <mass>0.25</mass>
+          <inertia><ixx>0.002</ixx><iyy>0.002</iyy><izz>0.002</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+ <collision name="collision"><geometry><box><size>0.08 0.05 0.30</size></box></geometry><surface><contact><collide_bitmask>1</collide_bitmask></contact><friction><ode><mu>0.15</mu><mu2>0.15</mu2></ode></friction></surface></collision>
+        <visual name="visual">
+          <geometry><box><size>0.08 0.05 0.30</size></box></geometry>
+          <material>
+            <ambient>0.7 0.03 0.02 1</ambient>
+            <diffuse>0.8 0.03 0.02 1</diffuse>
+            <emissive>0.1 0 0 1</emissive>
+          </material>
+        </visual>
+        <sensor name="book_contact" type="contact">
+          <always_on>true</always_on>
+          <update_rate>100</update_rate>
+          <topic>/world/library_scene/model/book_017/link/link/sensor/book_contact/contact</topic>
+          <contact><collision>collision</collision></contact>
+        </sensor>
+      </link>
+    </model>
+    <model name="overhead_camera">
+      <static>true</static>
+      <link name="camera_link">
+    <!-- Authoritative camera body pose; this matches the launch TF and
+         camera_to_base calibration exactly. -->
+    <pose>0.423 -0.5648 1.285 -0.13626926 0.69396309 1.72452096</pose>
+        <sensor name="rgb_camera" type="camera">
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <visualize>true</visualize>
+          <topic>/camera/image_raw</topic>
+          <camera>
+          <horizontal_fov>1.095</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>10.0</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,20 @@
+{
+  "archive_crc_valid": true,
+  "frozen_input_hashes_valid": true,
+  "extracted_reference_checks": {
+    "Reference Output and Evaluation Dependencies": {
+      "rigid_grasp_translation_drift_m": 1.0390689321305188e-05,
+      "rigid_grasp_rotation_drift_deg": 0.00023007316505404578,
+      "audited_physics_windows": 5474,
+      "forbidden_contact_events": [],
+      "failures": []
+    },
+    "fresh_build_run": {
+      "rigid_grasp_translation_drift_m": 2.315218776529672e-06,
+      "rigid_grasp_rotation_drift_deg": 0.00014939186895668175,
+      "audited_physics_windows": 3312,
+      "forbidden_contact_events": [],
+      "failures": []
+    }
+  }
+}

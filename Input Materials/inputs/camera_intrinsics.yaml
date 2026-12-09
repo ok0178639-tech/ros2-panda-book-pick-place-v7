@@ -1,0 +1,15 @@
+image_width: 640
+image_height: 480
+camera_matrix:
+  fx: 524.8734664916992
+  fy: 524.8734855651855
+  cx: 320.0
+  cy: 240.0
+distortion_model: plumb_bob
+distortion_coefficients:
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+frame_id: camera_color_optical_frame

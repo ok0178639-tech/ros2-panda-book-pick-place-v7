@@ -1,0 +1,12 @@
+parent_frame: base_link
+child_frame: camera_color_optical_frame
+translation_m: [0.423, -0.5648, 1.285]
+# Optical-frame orientation computed from the scene camera body pose and
+# camera_body_to_optical.yaml. This is the
+# camera_color_optical_frame -> base_link rotation (not the camera-body
+# quaternion).
+rotation_xyzw: [-0.89592374, -0.13082431, 0.00370491, 0.42449020]
+transform_direction: camera_color_optical_frame_to_base_link
+tf_pose_convention: child_frame_expressed_in_parent_frame
+camera_body_frame: overhead_camera/camera_link/rgb_camera
+camera_body_to_optical_file: camera_body_to_optical.yaml

@@ -1,0 +1,6 @@
+parent_frame: overhead_camera/camera_link/rgb_camera
+child_frame: camera_color_optical_frame
+translation_m: [0.0, 0.0, 0.0]
+rotation_rpy_rad: [-1.57079632679, 0.0, -1.57079632679]
+rotation_xyzw: [-0.5, 0.5, -0.5, 0.5]
+transform_direction: camera_body_to_camera_color_optical_frame

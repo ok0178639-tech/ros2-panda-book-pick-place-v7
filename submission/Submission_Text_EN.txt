@@ -1,0 +1,95 @@
+4. Software & Version
+Ubuntu 24.04 LTS on WSL2; ROS 2 Jazzy; Gazebo Harmonic 8.15.0; MoveIt 2.12.4; gz_ros2_control 1.2.20; ros_gz 1.0.25; moveit_resources_panda_description 3.1.0 and moveit_resources_panda_moveit_config 3.1.0; ros2_control and ros2_controllers; colcon; a C++17 compiler; Python 3.12 with PyYAML, Pillow, NumPy and SciPy. The reference archive includes the exact installed package revisions. No physical robot, proprietary software or personal credentials are required. The screen recording was captured using FFmpeg 9.0.2 on the Windows 11 host.
+
+8. Task Description
+Identify the specified upright book from the supplied RGB observation and public camera calibration. Use the Panda arm in the supplied Gazebo scene to pick it up, transport it to the requested shelf slot, release it, withdraw the gripper, and independently verify its settled state.
+
+The public materials define the book dimensions, source scene, camera frames, shelf geometry, slot numbering, controller interface, collision policy and tolerances. Determine the initial book pose from the image and calibration and the destination from the public slot geometry. Execute arm motion through the specified control_msgs/action/FollowJointTrajectory interface. Publishing a trajectory topic alone is insufficient.
+
+A Gazebo-native fixed joint created at the measured grasp is an allowed grasp simplification. The same dynamic book entity must persist throughout. Do not delete or recreate it, disable its gravity or collisions, set its pose, or drive it independently with forces, velocities or a target-following system. Detachment must only remove the physical grasp constraint. The released book must settle on the actual shelf, without gripper contact, within 0.02 m and 5 degrees of the slot target for at least two simulation seconds.
+
+9. Specific requirements
+Use metres, seconds, radians, radians per second, and quaternion order [x,y,z,w]. All text files must use UTF-8. JSON numbers must be finite. Preserve book and slot identifiers.
+
+Submit these ten core files and the raw dependencies below. Additional logs and planning evidence are permitted.
+
+1) detection_result.json: book_id (string), detection_status (string), image_frame_id (string), bounding_box_px ([xmin,ymin,xmax,ymax]), centroid_px ([u,v]), estimated_depth_m (number), target_pixel_count (integer), geometry_fit (object containing method and reprojection_rms_px).
+2) target_pose_world.json: frame_id (world), position_m (three numbers), orientation_xyzw (four numbers), source_frame and source_transform_frame (strings).
+3) planned_trajectory.csv and 4) planned_place_trajectory.csv: exact header time_sec,panda_joint1,panda_joint2,panda_joint3,panda_joint4,panda_joint5,panda_joint6,panda_joint7,panda_joint1_velocity_rad_s,panda_joint2_velocity_rad_s,panda_joint3_velocity_rad_s,panda_joint4_velocity_rad_s,panda_joint5_velocity_rad_s,panda_joint6_velocity_rad_s,panda_joint7_velocity_rad_s. Start at time zero and sample every 0.01 seconds. Record any execution time scaling in the action report. A retreat trajectory may be submitted separately using the same schema.
+5) execution_report.json: phases (array). Each phase must contain phase, action_name, joint_names, waypoints_sent, execution_time_scale, action_status_code, action_result_error_code, max_final_joint_error_rad, final_measured_position_rad and feedback. Each feedback record must contain stamp_sec and desired_position_rad, actual_position_rad and error_position_rad arrays. Timeout, cancellation, rejection or nonzero error code is failure.
+6) attachment_events.json: attachment_mode, book_entity, numeric_entity_ids, entity_identity_preserved and events. Each transition must include event, simulation_time_sec, book_model_id, book_link_id, parent_link_id, joint_entity_id, joint_component_present, book_position_m, book_orientation_xyzw and attachment_type. Attach and detach transitions must be present.
+7) joint_state_motion_evidence.json: topic, phases, sample_count, samples and range_rad. Each phase must include timestamped samples with stamp_sec and position_rad, keyed by the seven Panda joint names. Include pickup, placement and any retreat execution.
+8) collision_audit.json: source, contacts_topic, sample_count, coverage_start_sim_time_sec, coverage_end_sim_time_sec, motion_start_sim_time_sec, post_release_covered_sim_seconds, iteration_gaps, incomplete_component_iterations, latched_forbidden_contacts and samples. Cover every Panda and book collision at every physics step throughout motion and final verification. Preserve explicit zero-contact evidence. Missing samples/components are incomplete evidence, not a pass.
+9) physical_placement_verification.json: book_id, slot_id, world, target_position_m, initial_position_m, measured_position_m, stable_position_m, book_model_entity_id, position_error_m, tolerance_m, orientation_error_deg, orientation_tolerance_deg, displacement_from_public_initial_pose_m, post_release_stability_drift_m, post_release_stability_window_sec and post_release_state_samples. Each state sample must include numeric entity_id, simulation_time_sec, position_m and orientation_xyzw.
+10) runtime_evidence.json: tf_lookup with actual_samples and required_pairs; numeric_entity_model_ids; numeric_entity_link_ids; native_joint_attached_sample_count; native_joint_removed_sample_count; raw_runtime_file; raw_runtime_sha256; and the action, attachment, collision and final-readback evidence references.
+
+Required raw dependencies: raw/runtime_state_samples.jsonl and raw/gazebo_model_pose_readbacks.jsonl. Runtime records must contain kind, received_sim_time_sec and data. Preserve numeric entity/joint states, actual TF lookup results and contiguous physics-contact windows, including each collision ID, component observation count, iteration range, simulation-time range and actual contact pairs. Final readbacks must preserve the original Gazebo dynamic_pose/info message and parsed state. Self-authored success flags cannot replace raw evidence.
+
+10. Hidden Challenges and Evaluation Points
+Camera body and optical axes differ; Euler argument order and transform direction matter. Observation, calibration and scene must describe the same geometry. Slot numbering and the real support top determine the settled center; release clearance does not change that target. Both finger states must match the planning model. A geometrically valid final wrist target does not establish a safe carried-book path. Attachment must preserve the measured relative transform and numeric entity identity. Positive-contact topics alone cannot prove monitoring was alive during empty intervals. Contacts must be evaluated at their actual simulation time; cached messages cannot be reused. An accepted action is not a successful action result. Final stability must be measured after physical detachment and gripper withdrawal over simulation time, with position and orientation checked throughout the interval.
+
+14. How should we verify success?
+Maximum score: 100 points, comprising 20 independent items worth 5 points each. Missing or contradictory evidence scores zero for the affected item. Apply each failure to its matching item once. A pass requires at least 80 points and all mandatory physical conditions below.
+
+1. Detection identity: 5 for the correct book identified from the supplied image; 0 otherwise.
+2. Calibrated localization: 5 if the measured initial world center is within 0.02 m of the independently read initial Gazebo state; 3 if within 0.04 m; 0 otherwise. Check optical-frame transforms and image reprojection rather than accepting reported confidence.
+3. Slot geometry: 5 for the correct row, column and support-derived settled center; 0 otherwise. Recompute from public geometry and book dimensions.
+4. Trajectory format: 5 if both fifteen-column CSVs contain finite values and exact 0.01-second spacing from zero; 0 otherwise.
+5. Action execution: 5 if pickup and placement, plus any submitted retreat, return action status 4 and error code 0, with actual feedback; 0 otherwise.
+6. Joint motion: 5 if timestamped joint readbacks cover the executed phases and demonstrate real motion consistent with the controller feedback; 0 otherwise.
+7. Pickup reach: 5 if measured wrist FK reaches the perception-derived grasp target within 0.02 m and agrees with recorded attachment offset; 0 otherwise.
+8. Placement reach: 5 if the measured attached-book transform reaches the derived release approach within 0.02 m; 0 otherwise.
+9. Physical attachment: 5 if a real native joint with the recorded parent/child IDs exists during transport and the relative transform drifts by no more than 0.005 m and 2 degrees; 0 otherwise.
+10. Entity continuity: 5 if numeric model and link IDs persist from pickup through final independent readback; 0 otherwise.
+11. Enabled physics: 5 if book gravity and collision remain enabled and no prohibited direct book actuation or pose change occurs; 0 otherwise. Inspect generated scene, source and raw runtime state together.
+12. Physical transport: 5 if the book and wrist move at least 0.05 m while physically attached, preserving their relative transform; 0 otherwise.
+13. Contact freshness and coverage: 5 if contiguous physics-step windows observe every required collision component throughout execution and final readback; 0 otherwise. Missing monitoring cannot establish a zero-contact interval.
+14. Collision safety: 5 if complete raw monitoring shows no forbidden arm/environment or carried-book/environment contact; 0 otherwise. Only the public support and grasp allowances apply.
+15. Release: 5 if native joint removal is observed and no gripper/book contact remains during settled verification; 0 otherwise.
+16. Stable final state: 5 if independent, strictly increasing Gazebo readbacks span at least two simulation seconds with maximum center drift at most 0.01 m; 0 otherwise.
+17. Final position: 5 if every settled sample is within 0.02 m of the support-derived slot center; 0 otherwise.
+18. Final orientation: 5 if every settled sample is within 5 degrees of the required upright orientation; 0 otherwise.
+19. Clean reproducibility: 5 if an independent fresh build and newly started scene reproduce the mandatory physical results with source hashes and actual logs; 0 otherwise.
+20. Contract consistency: 5 if all ten core files and raw dependencies are readable and agree on IDs, time ranges, units, schemas and provenance; 0 otherwise.
+
+Mandatory physical conditions: items 5, 9–18 and 19 must pass. Forced final positioning, replacing the book entity, disabled book physics, failed/cancelled actions, incomplete collision evidence, stale readbacks, or missing stable release evidence fail acceptance regardless of total points. Report scores from the raw observations and numerical checks; do not award credit solely because a report says passed.
+
+
+6. Software Usage Screen Recording
+Upload data_upload_06_Software_Usage_Screen_Recording_V7.mp4. The recording
+shows the actual Gazebo window during the fresh-scene replay, including the
+arm approach, native attachment transport, release and retreat. The captured
+desktop is cropped to the Gazebo viewport and toolbar to exclude unrelated
+desktop content. It is not a synthetic replay or a slideshow.
+
+11. Input Materials
+Upload data_upload_11_Input_Materials_V7.zip. It contains the single genuine
+RGB observation, camera calibration and capture provenance, slot numbering
+and support geometry, requirements, book metadata, Panda descriptions, ROS
+nodes, controller configuration, native joint and read-only contact-audit
+source, full build/run instructions and a frozen source hash manifest.
+Completed trajectories, final target answers, success reports, build products
+and Python bytecode are excluded from the public input archive.
+
+12. Reference Output & Evaluation Dependencies
+Upload data_upload_12_Reference_Output_and_Evaluation_Dependencies_V7.zip.
+It contains the ten core outputs, raw action feedback, per-phase joint-state
+records, native-joint and numeric entity continuity records, contiguous
+physics-contact windows, actual TF observations, original independent Gazebo
+state messages, release stability verification, actual generated runtime
+scene, environment revisions, matching source hashes, clean build logs,
+evaluation scripts and rejection tests. A fresh-build run and a separate
+fresh-scene replay using the same frozen source are retained.
+
+13. Google Drive / Dropbox Link — update instructions
+Upload the three NEW files above to the requested sharing service and use
+their actual accessible sharing URLs in the original questionnaire:
+input: followed by the actual new input archive URL
+output: followed by the actual new reference archive URL
+screen recording: followed by the actual new recording URL
+
+These lines describe the required format; they are not sharing URLs. Do not
+submit placeholders or keep links to older archive contents. Existing file
+URLs may be retained only if their contents have actually been replaced by
+the matching new files. No cloud upload or link update is claimed by this
+local preparation package.

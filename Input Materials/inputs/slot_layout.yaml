@@ -1,0 +1,24 @@
+schema_version: 1
+frame_id: world
+shelf_model: bookshelf
+numbering:
+  row_axis: z
+  row_order: bottom_to_top
+  column_axis: x
+  column_order: left_to_right
+  row_count: 3
+  column_count: 4
+geometry:
+  shelf_inner_x_min_m: 0.125
+  shelf_inner_x_max_m: 0.525
+  shelf_front_y_m: -0.60
+  shelf_back_y_m: 0.025
+  shelf_surface_z_m: [0.54, 0.70, 1.40]
+  # Final settled center is support top + half book height.
+  # The planning release clearance is separate from the final target.
+  slot_clearance_m: 0.0
+  release_clearance_m: 0.01
+book_clearance:
+  book_half_depth_m: 0.025
+  minimum_back_clearance_m: 0.192
+  minimum_side_clearance_m: 0.01

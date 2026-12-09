@@ -1,0 +1,24 @@
+version: v7
+total_points: 100
+scoring_rule: Any missing, stale, self-authored, or contradictory evidence earns zero for the affected item.
+items:
+  - {id: perception_identity, points: 5, check: detection_result.json identifies book_017 from the public image}
+  - {id: calibrated_transform, points: 5, check: target pose uses the published camera frame and calibration}
+  - {id: slot_geometry, points: 5, check: target is derived from shelf support geometry and public slot numbering}
+  - {id: trajectory_format, points: 5, check: trajectory CSV is UTF-8, 0.01 second sampled, and complete}
+  - {id: action_execution, points: 5, check: FollowJointTrajectory action returns success with timestamps}
+  - {id: joint_motion, points: 5, check: independent joint-state readback proves nonzero Panda motion}
+  - {id: pick_reach, points: 5, check: end effector reaches the measured pick pose within tolerance}
+  - {id: place_reach, points: 5, check: end effector reaches the derived slot pose within tolerance}
+  - {id: fixed_joint_created, points: 5, check: attachment_events records a Gazebo fixed joint creation}
+  - {id: entity_continuity, points: 5, check: book_017 identity is unchanged from attach through release}
+  - {id: gravity_collision_enabled, points: 5, check: evidence shows gravity and collision are not disabled during transport}
+  - {id: physical_transport, points: 5, check: independent model states show book displacement during Panda motion}
+  - {id: fresh_contact_audit, points: 5, check: raw physics-step windows cover all robot and book collision components without gaps}
+  - {id: collision_policy, points: 5, check: no forbidden robot, book, shelf, or ground contact occurs during transport}
+  - {id: release_event, points: 5, check: native joint removal is observed and the gripper no longer touches the settled book}
+  - {id: stable_final_pose, points: 5, check: independent Gazebo readback remains stable for at least 2 seconds}
+  - {id: position_error, points: 5, check: final book center is within 0.02 m of the support-derived target}
+  - {id: orientation_error, points: 5, check: final book orientation is within 5 degrees}
+  - {id: clean_reproducibility, points: 5, check: evidence comes from a fresh build and fresh launch}
+  - {id: contract_consistency, points: 5, check: all ten required outputs exist and agree on IDs, timestamps, and result}
